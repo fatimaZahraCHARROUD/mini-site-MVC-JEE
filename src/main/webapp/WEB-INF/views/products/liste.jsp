@@ -58,6 +58,20 @@
         body.dark tr:hover { background-color: #383838; }
         body.dark .search-form input { background-color: #444; border-color: #555; color: white; }
         body.dark .btn-secondary { background-color: #7f8c8d; }
+    .vente-form { display: flex; gap: 6px; align-items: center; }
+.vente-form input[type=number] {
+    padding: 4px 6px; border: 1px solid #ccc; border-radius: 4px;
+}
+.btn-vente {
+    background-color: #27ae60; color: white; border: none;
+    padding: 6px 10px; border-radius: 4px; cursor: pointer;
+    font-weight: bold;
+}
+.btn-vente:hover { background-color: #219150; }
+body.dark .vente-form input[type=number] {
+    background: #444; color: white; border-color: #555;
+}
+    
     </style>
 </head>
 <body class="${cookie.theme.value == 'dark' ? 'dark' : ''}">
@@ -72,10 +86,41 @@
         <div class="toolbar">
             <a href="${pageContext.request.contextPath}/produits?action=new" class="btn btn-primary">➕ Ajouter un produit</a>
             
-            <form method="get" action="${pageContext.request.contextPath}/produits" class="search-form">
-                <input type="text" name="q" value="${param.q}" placeholder="Rechercher un produit..." />
-                <button type="submit">Chercher</button>
-            </form>
+           
+<form method="get"
+      action="${pageContext.request.contextPath}/produits"
+      class="search-form">
+
+    <input type="text" name="q"
+           value="${param.q}"
+           placeholder="Rechercher un produit..." />
+
+    <select name="tri">
+        <option value="nom"
+            ${param.tri == 'nom' || empty param.tri ? 'selected' : ''}>
+            Nom
+        </option>
+
+        <option value="prix"
+            ${param.tri == 'prix' ? 'selected' : ''}>
+            Prix croissant
+        </option>
+
+        <option value="prix_desc"
+            ${param.tri == 'prix_desc' ? 'selected' : ''}>
+            Prix décroissant
+        </option>
+
+        <option value="stock"
+            ${param.tri == 'stock' ? 'selected' : ''}>
+            Stock
+        </option>
+    </select>
+
+    <button type="submit">Chercher</button>
+
+</form>
+
         </div>
 
         <c:choose>
@@ -90,6 +135,7 @@
                             <th>Description</th>
                             <th>Prix</th>
                             <th>Stock</th>
+                            <th>Vendre</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -107,6 +153,25 @@
                                         <c:otherwise>${p.stock}</c:otherwise>
                                     </c:choose>
                                 </td>
+<td>
+    <c:choose>
+        <c:when test="${p.stock > 0}">
+            <form method="post"
+                  action="${pageContext.request.contextPath}/ventes"
+                  class="vente-form"
+                  onsubmit="return confirm('Confirmer la vente ?');">
+                <input type="hidden" name="produitId" value="${p.id}" />
+                <input type="number" name="quantite"
+                       value="1" min="1" max="${p.stock}"
+                       style="width: 4em;" required />
+                <button type="submit" class="btn-vente">Vendre</button>
+            </form>
+        </c:when>
+        <c:otherwise>
+            <span class="rouge">Rupture</span>
+        </c:otherwise>
+    </c:choose>
+</td>
                                 <td>
                                     <div class="actions">
                                         <a href="${pageContext.request.contextPath}/produits?action=edit&id=${p.id}">Éditer</a>

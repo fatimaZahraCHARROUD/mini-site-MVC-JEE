@@ -17,8 +17,8 @@ public class CookieServlet extends HttpServlet {
 
          if ("set".equals(action)) {
             Cookie cookie = new Cookie("theme", "dark");
-            cookie.setMaxAge(30 * 24 * 60 * 60); // 30 jours
-            cookie.setPath("/"); // Valable pour tout le site
+            cookie.setMaxAge(30 * 24 * 60 * 60); 
+            cookie.setPath("/");  
             resp.addCookie(cookie);
             
              resp.sendRedirect(req.getContextPath() + "/dashboard"); 
@@ -27,7 +27,7 @@ public class CookieServlet extends HttpServlet {
 
          if ("remove".equals(action)) {
             Cookie cookie = new Cookie("theme", "");
-            cookie.setMaxAge(0); // Détruit le cookie
+            cookie.setMaxAge(0);  
             cookie.setPath("/");
             resp.addCookie(cookie);
             

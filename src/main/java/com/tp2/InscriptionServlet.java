@@ -52,16 +52,13 @@ public class InscriptionServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
-        // 1. Encodage AVANT tout getParameter
-        req.setCharacterEncoding("UTF-8");
+         req.setCharacterEncoding("UTF-8");
 
-        // 2. Récupération
-        String nom    = req.getParameter("nom");
+         String nom    = req.getParameter("nom");
         String email  = req.getParameter("email");
         String ageStr = req.getParameter("age");
 
-        // 3. Validation
-        if (nom == null || nom.trim().isEmpty()) {
+         if (nom == null || nom.trim().isEmpty()) {
             resp.sendRedirect("inscription?erreur=nom_vide");
             return;
         }
@@ -83,13 +80,11 @@ public class InscriptionServlet extends HttpServlet {
             return;
         }
 
-        // 4. Création session + stockage
-        HttpSession session = req.getSession(true);
+         HttpSession session = req.getSession(true);
         session.setAttribute("utilisateur", nom);
         session.setAttribute("email", email);
         session.setAttribute("age", age);
 
-        // 5. Redirection vers la page de succès
-        resp.sendRedirect("succes");
+         resp.sendRedirect("succes");
     }
 }
