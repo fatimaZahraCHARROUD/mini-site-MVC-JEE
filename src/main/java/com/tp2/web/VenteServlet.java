@@ -1,27 +1,26 @@
 package com.tp2.web;
 
+import jakarta.ejb.EJB;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
+
 import java.io.IOException;
 
-import com.tp2.dao.DonneesException;
-import com.tp2.dao.StockInsuffisantException;
-import com.tp2.dao.VenteDao;
+ import com.tp2.service.VenteService;
+import com.tp2.service.RegleMetierException;
+import com.tp2.service.StockInsuffisantException;
 
 @WebServlet("/ventes")
 public class VenteServlet extends HttpServlet {
 
-    private VenteDao venteDao;
-
-    @Override
-    public void init() {
-        venteDao = (VenteDao) getServletContext().getAttribute("venteDao");
-    }
+     @EJB
+    private VenteService venteService;
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
+        
         long produitId;
         int quantite;
         try {
@@ -34,13 +33,16 @@ public class VenteServlet extends HttpServlet {
         }
 
         try {
-            venteDao.vendre(produitId, quantite);
+             venteService.vendre(produitId, quantite);
             req.getSession().setAttribute("flash", "Vente enregistrée.");
+            
         } catch (StockInsuffisantException e) {
-            req.getSession().setAttribute("flash", "Stock insuffisant : " + e.getMessage());
-        } catch (DonneesException e) {
-            throw new ServletException(e);   // → erreur-bd.jsp
+             req.getSession().setAttribute("flash", "Stock insuffisant : " + e.getMessage());
+            
+        } catch (RegleMetierException e) {
+             req.getSession().setAttribute("flash", "Erreur métier : " + e.getMessage());
         }
+        
         resp.sendRedirect(req.getContextPath() + "/produits");
     }
 }

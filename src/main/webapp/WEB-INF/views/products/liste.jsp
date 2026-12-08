@@ -17,7 +17,7 @@
             transition: background-color 0.3s, color 0.3s;
         }
         .container {
-            max-width: 1000px;
+            max-width: 1100px; /* Un peu plus large pour accueillir la nouvelle colonne */
             margin: 0 auto;
             background: white;
             padding: 30px;
@@ -26,11 +26,13 @@
         }
         h1 { color: #2c3e50; border-bottom: 2px solid #eee; padding-bottom: 10px; }
         
-        .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
         .btn { padding: 10px 15px; border-radius: 6px; text-decoration: none; font-weight: bold; display: inline-block; border: none; cursor: pointer; }
         .btn-primary { background-color: #3498db; color: white; }
         .btn-primary:hover { background-color: #2980b9; }
         .btn-secondary { background-color: #95a5a6; color: white; text-decoration: none; padding: 10px 15px; border-radius: 6px; font-weight: bold;}
+        .btn-cart { background-color: #f39c12; color: white; }
+        .btn-cart:hover { background-color: #e67e22; }
         
         .search-form { display: flex; gap: 10px; }
         .search-form input { padding: 10px; border: 1px solid #ccc; border-radius: 6px; width: 250px; }
@@ -40,7 +42,7 @@
         .alert-danger { background-color: #f8d7da; color: #721c24; padding: 15px; border-radius: 6px; margin-bottom: 20px; }
 
         table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; }
+        th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid #eee; }
         th { background-color: #f8f9fa; color: #2c3e50; font-weight: bold; }
         tr:hover { background-color: #f1f1f1; }
         
@@ -48,6 +50,23 @@
         .actions a { color: #3498db; text-decoration: none; font-weight: bold; }
         .actions button { background: none; border: none; color: #e74c3c; cursor: pointer; font-weight: bold; font-size: 1em; padding: 0; }
         .rouge { color: #e74c3c; font-weight: bold; background: #fadbd8; padding: 4px 8px; border-radius: 4px; }
+
+        /* Formulaires intégrés au tableau */
+        .vente-form, .panier-form { display: flex; gap: 6px; align-items: center; }
+        .vente-form input[type=number], .panier-form input[type=number] {
+            padding: 4px 6px; border: 1px solid #ccc; border-radius: 4px; width: 4em;
+        }
+        .btn-vente {
+            background-color: #27ae60; color: white; border: none;
+            padding: 6px 10px; border-radius: 4px; cursor: pointer; font-weight: bold;
+        }
+        .btn-vente:hover { background-color: #219150; }
+        
+        .btn-panier {
+            background-color: #f39c12; color: white; border: none;
+            padding: 6px 10px; border-radius: 4px; cursor: pointer; font-weight: bold;
+        }
+        .btn-panier:hover { background-color: #e67e22; }
 
         /* MODE SOMBRE */
         body.dark { background-color: #1a1a1a; color: #e0e0e0; }
@@ -58,20 +77,9 @@
         body.dark tr:hover { background-color: #383838; }
         body.dark .search-form input { background-color: #444; border-color: #555; color: white; }
         body.dark .btn-secondary { background-color: #7f8c8d; }
-    .vente-form { display: flex; gap: 6px; align-items: center; }
-.vente-form input[type=number] {
-    padding: 4px 6px; border: 1px solid #ccc; border-radius: 4px;
-}
-.btn-vente {
-    background-color: #27ae60; color: white; border: none;
-    padding: 6px 10px; border-radius: 4px; cursor: pointer;
-    font-weight: bold;
-}
-.btn-vente:hover { background-color: #219150; }
-body.dark .vente-form input[type=number] {
-    background: #444; color: white; border-color: #555;
-}
-    
+        body.dark .vente-form input[type=number], body.dark .panier-form input[type=number] {
+            background: #444; color: white; border-color: #555;
+        }
     </style>
 </head>
 <body class="${cookie.theme.value == 'dark' ? 'dark' : ''}">
@@ -84,43 +92,22 @@ body.dark .vente-form input[type=number] {
         </c:if>
 
         <div class="toolbar">
-            <a href="${pageContext.request.contextPath}/produits?action=new" class="btn btn-primary">➕ Ajouter un produit</a>
+            <div style="display:flex; gap:10px; align-items:center;">
+                <a href="${pageContext.request.contextPath}/produits?action=new" class="btn btn-primary">➕ Ajouter un produit</a>
+                <!-- NOUVEAU : Lien vers le panier -->
+                <a href="${pageContext.request.contextPath}/panier" class="btn btn-cart">🛒 Voir le panier</a>
+            </div>
             
-           
-<form method="get"
-      action="${pageContext.request.contextPath}/produits"
-      class="search-form">
-
-    <input type="text" name="q"
-           value="${param.q}"
-           placeholder="Rechercher un produit..." />
-
-    <select name="tri">
-        <option value="nom"
-            ${param.tri == 'nom' || empty param.tri ? 'selected' : ''}>
-            Nom
-        </option>
-
-        <option value="prix"
-            ${param.tri == 'prix' ? 'selected' : ''}>
-            Prix croissant
-        </option>
-
-        <option value="prix_desc"
-            ${param.tri == 'prix_desc' ? 'selected' : ''}>
-            Prix décroissant
-        </option>
-
-        <option value="stock"
-            ${param.tri == 'stock' ? 'selected' : ''}>
-            Stock
-        </option>
-    </select>
-
-    <button type="submit">Chercher</button>
-
-</form>
-
+            <form method="get" action="${pageContext.request.contextPath}/produits" class="search-form">
+                <input type="text" name="q" value="${param.q}" placeholder="Rechercher un produit..." />
+                <select name="tri">
+                    <option value="nom" ${param.tri == 'nom' || empty param.tri ? 'selected' : ''}>Nom</option>
+                    <option value="prix" ${param.tri == 'prix' ? 'selected' : ''}>Prix croissant</option>
+                    <option value="prix_desc" ${param.tri == 'prix_desc' ? 'selected' : ''}>Prix décroissant</option>
+                    <option value="stock" ${param.tri == 'stock' ? 'selected' : ''}>Stock</option>
+                </select>
+                <button type="submit">Chercher</button>
+            </form>
         </div>
 
         <c:choose>
@@ -135,7 +122,8 @@ body.dark .vente-form input[type=number] {
                             <th>Description</th>
                             <th>Prix</th>
                             <th>Stock</th>
-                            <th>Vendre</th>
+                            <th>Vente directe</th>
+                            <th>Panier</th> <!-- NOUVELLE COLONNE -->
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -153,25 +141,41 @@ body.dark .vente-form input[type=number] {
                                         <c:otherwise>${p.stock}</c:otherwise>
                                     </c:choose>
                                 </td>
-<td>
-    <c:choose>
-        <c:when test="${p.stock > 0}">
-            <form method="post"
-                  action="${pageContext.request.contextPath}/ventes"
-                  class="vente-form"
-                  onsubmit="return confirm('Confirmer la vente ?');">
-                <input type="hidden" name="produitId" value="${p.id}" />
-                <input type="number" name="quantite"
-                       value="1" min="1" max="${p.stock}"
-                       style="width: 4em;" required />
-                <button type="submit" class="btn-vente">Vendre</button>
-            </form>
-        </c:when>
-        <c:otherwise>
-            <span class="rouge">Rupture</span>
-        </c:otherwise>
-    </c:choose>
-</td>
+                                
+                                <!-- Colonne Vente Directe (existante) -->
+                                <td>
+                                    <c:choose>
+                                        <c:when test="${p.stock > 0}">
+                                            <form method="post" action="${pageContext.request.contextPath}/ventes" class="vente-form" onsubmit="return confirm('Confirmer la vente ?');">
+                                                <input type="hidden" name="produitId" value="${p.id}" />
+                                                <input type="number" name="quantite" value="1" min="1" max="${p.stock}" required />
+                                                <button type="submit" class="btn-vente">Vendre</button>
+                                            </form>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <span class="rouge">Rupture</span>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </td>
+
+                                <!-- NOUVELLE Colonne Panier -->
+                                <td>
+                                    <c:choose>
+                                        <c:when test="${p.stock > 0}">
+                                            <form method="post" action="${pageContext.request.contextPath}/panier" class="panier-form">
+                                                <input type="hidden" name="action" value="ajouter" />
+                                                <input type="hidden" name="produitId" value="${p.id}" />
+                                                <input type="number" name="quantite" value="1" min="1" max="${p.stock}" required />
+                                                <button type="submit" class="btn-panier">Au panier</button>
+                                            </form>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <span class="rouge">Rupture</span>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </td>
+
+                                <!-- Colonne Actions (existante) -->
                                 <td>
                                     <div class="actions">
                                         <a href="${pageContext.request.contextPath}/produits?action=edit&id=${p.id}">Éditer</a>
