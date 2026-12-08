@@ -18,8 +18,7 @@ public class LogoutServlet extends HttpServlet {
 
          HttpSession session = req.getSession(false);
         
-        // Si la session existe, on la détruit
-        if (session != null) {
+         if (session != null) {
             session.invalidate(); 
         }
 

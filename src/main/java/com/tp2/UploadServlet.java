@@ -22,19 +22,15 @@ public class UploadServlet extends HttpServlet {
  Part filePart = req.getPart("file");
  String fileName = filePart.getSubmittedFileName();
 
- // 1. Obtenir le chemin absolu vers le dossier webapp (qui contient WEB-INF)
- String webAppPath = getServletContext().getRealPath("");
+  String webAppPath = getServletContext().getRealPath("");
  
- // 2. Construire le chemin absolu vers le dossier "uploads"
- File uploadDir = new File(webAppPath, "uploads");
+  File uploadDir = new File(webAppPath, "uploads");
  
- // 3. Créer le dossier s'il n'existe pas
- if (!uploadDir.exists()) {
+  if (!uploadDir.exists()) {
      uploadDir.mkdirs();
  }
 
- // 4. Construire le chemin complet du fichier et l'écrire
- File fileToSave = new File(uploadDir, fileName);
+  File fileToSave = new File(uploadDir, fileName);
  filePart.write(fileToSave.getAbsolutePath());
  
  resp.setContentType("text/html");

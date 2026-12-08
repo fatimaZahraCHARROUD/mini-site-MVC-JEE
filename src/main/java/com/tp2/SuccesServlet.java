@@ -15,14 +15,12 @@ public class SuccesServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
-        // getSession(false) : on ne crée PAS de session s'il n'y en a pas
-        HttpSession session = req.getSession(false);
+         HttpSession session = req.getSession(false);
         String utilisateur  = (session != null)
                 ? (String) session.getAttribute("utilisateur")
                 : null;
 
-        // Pas de session → retour au formulaire
-        if (utilisateur == null) {
+         if (utilisateur == null) {
             resp.sendRedirect("inscription");
             return;
         }

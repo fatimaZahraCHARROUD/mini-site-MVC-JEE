@@ -17,17 +17,14 @@ public class DashboardServlet extends HttpServlet {
  
 	 
       
-	 // TODO 1 : récupérer "user" dans la session (sans créer de session)
-
+ 
 HttpSession session = req.getSession(false);
  String user = (String) session.getAttribute("user");
 
- // TODO 2 : le placer dans la requête : req.setAttribute("user", ...)
-
+ 
  req.setAttribute("user", user);
 
- // TODO 3 : forward vers /WEB-INF/views/dashboard.jsp
- req.getRequestDispatcher("/WEB-INF/views/dash.jsp")
+  req.getRequestDispatcher("/WEB-INF/views/dash.jsp")
  .forward(req, resp);
 
  }
