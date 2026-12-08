@@ -12,34 +12,32 @@ import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
 
- @WebFilter(urlPatterns = {"/dashboard", "/produits", "/produits/*"})
+@WebFilter(urlPatterns = {"/dashboard", "/produits", "/produits/*", "/panier"})
 public class AuthFilter implements Filter {
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
 
-         HttpServletRequest req = (HttpServletRequest) request;
+        HttpServletRequest req = (HttpServletRequest) request;
         HttpServletResponse resp = (HttpServletResponse) response;
 
-         HttpSession session = req.getSession(false);
+        HttpSession session = req.getSession(false);
 
-         boolean estConnecte = (session != null && session.getAttribute("user") != null);
+        boolean estConnecte = (session != null && session.getAttribute("user") != null);
 
         if (!estConnecte) {
-           
-            session = req.getSession(true); 
+            session = req.getSession(true);
             String urlDemandee = req.getRequestURI();
             if (req.getQueryString() != null) {
                 urlDemandee += "?" + req.getQueryString();
             }
             session.setAttribute("redirectAfterLogin", urlDemandee);
 
-             resp.sendRedirect(req.getContextPath() + "/login");
-            return;  
-            
+            resp.sendRedirect(req.getContextPath() + "/login");
+            return;
         }
 
-         chain.doFilter(request, response);
+        chain.doFilter(request, response);
     }
 }

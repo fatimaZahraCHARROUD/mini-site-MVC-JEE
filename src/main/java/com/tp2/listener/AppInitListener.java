@@ -15,11 +15,9 @@ public class AppInitListener implements ServletContextListener {
     @Override
     public void contextInitialized(ServletContextEvent sce) {
         
-        // 1. Initialiser le ProduitDao
         ProduitDao produitDao = new ProduitDaoJdbc();
         sce.getServletContext().setAttribute("produitDao", produitDao);
         
-        // 2. Initialiser le VenteDao (C'était ça le problème !)
         VenteDao venteDao = new VenteDaoJdbc();
         sce.getServletContext().setAttribute("venteDao", venteDao);
         

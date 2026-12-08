@@ -4,6 +4,8 @@ import com.tp2.model.Vente;
 import java.util.List;
 
 public interface VenteDao {
-    void vendre(long produitId, int quantite);
-    List<Vente> historique(); 
+    void enregistrer(long produitId, int quantite);
+    long compterPourProduit(long produitId);
+    
+    List<Vente> historique(); // keep this for your views
 }
